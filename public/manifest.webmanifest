@@ -1,0 +1,15 @@
+{
+  "name": "GymFlow by TREVSYS",
+  "short_name": "GymFlow",
+  "description": "Acompanhamento de treinos de musculação, offline e com progressão periódica.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0B0B",
+  "theme_color": "#0B0B0B",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
