@@ -44,12 +44,23 @@ O app continua 100% offline sem configuração. Para ligar a nuvem e o Coach IA:
    supabase functions deploy coach                    # publica o Coach IA
    ```
 3. Copie `.env.example` para `.env` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (Project Settings → API).
-4. `npm run build` e publique a pasta `dist/` (Vercel, Netlify, Cloudflare Pages etc.).
+4. `npm run build` e publique a pasta `dist/` (veja "Publicar na Vercel" abaixo).
 
 Como funciona:
 
 - **Sincronização:** cada usuário tem uma linha em `public.user_state` (snapshot JSON). RLS garante que só o dono lê e grava. O app baixa o estado da nuvem, mescla com o local (sessões e medidas são unidas por id/data, o resto vale o mais recente) e envia o resultado. Roda 4 s após cada alteração quando há login, e ao voltar a conexão.
 - **Coach IA:** `supabase/functions/coach` chama `claude-opus-5-5` com saída estruturada em JSON Schema, valida de novo com Zod e descarta ações com ids desconhecidos ou cargas acima de 100 kg. Só usuários logados podem chamar. Está ligado o fallback do servidor da Anthropic (`fallbacks: "default"`): se o modelo recusar um pedido, outro modelo responde. Sem internet, o coach offline por regras responde.
+
+## Publicar na Vercel
+
+O `vercel.json` já define build, pasta e cabeçalhos de cache do service worker. As rotas usam `#/`, então não precisam de reescrita no servidor.
+
+1. Entre em [vercel.com](https://vercel.com) com a conta do GitHub e clique em **Add New → Project**.
+2. Importe `TREVSYS/trevsys-gym` (autorize o acesso ao repositório se pedir).
+3. Em **Environment Variables**, adicione `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Sem elas o app sobe no modo offline.
+4. Clique em **Deploy**. Cada push no `main` publica de novo; cada PR ganha um link de prévia.
+5. No celular, abra o endereço e use **Adicionar à tela inicial** para instalar o app.
+6. No Supabase, em **Authentication → URL Configuration**, coloque o endereço da Vercel em **Site URL** (para os links de confirmação de e-mail).
 
 ## Outras integrações
 

@@ -1,5 +1,5 @@
 // GymFlow service worker: cache-first app shell so the app works 100% offline.
-const CACHE = 'gymflow-v1'
+const CACHE = "gymflow-v2"
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])))
   self.skipWaiting()
