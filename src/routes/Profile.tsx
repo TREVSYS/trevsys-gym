@@ -4,6 +4,7 @@ import { exportJson, getSyncAdapter, importJson, loadDemoData, resetAll, setStat
 import { e1rm } from '@/lib/stats'
 import { beepNow, unlockAudio } from '@/lib/audio'
 import { TrevsysMark } from '@/components/Logo'
+import { signUp, supabase } from '@/lib/supabase'
 import { Badge, Button, Card, Field, Segmented, Sheet, Stepper, Toggle, inputCls } from '@/components/ui'
 
 function bmiLabel(b: number) {
@@ -124,6 +125,14 @@ function CloudCard() {
       void syncNow()
     } catch (e) { setErr((e as Error).message) }
   }
+  const register = async () => {
+    setErr(null)
+    try {
+      const user = await signUp(email, pw)
+      setState((st) => ({ ...st, sync: { ...st.sync, user, status: 'idle' } }), { dirty: false })
+      void syncNow()
+    } catch (e) { setErr((e as Error).message) }
+  }
   const logout = async () => { await adapter?.signOut(); setState((st) => ({ ...st, sync: { ...st.sync, user: undefined, status: 'off' } }), { dirty: false }) }
   const st = s.sync
   return (
@@ -131,11 +140,13 @@ function CloudCard() {
       <div className="flex items-center justify-between"><h2 className="font-semibold">Conta & nuvem</h2>
         <Badge tone={st.status === 'error' ? 'danger' : st.user ? 'success' : 'neutral'}>{st.status === 'syncing' ? 'Sincronizando…' : st.status === 'error' ? 'Erro' : st.user ? 'Conectado' : 'Somente local'}</Badge></div>
       {!adapter && <p className="text-sm text-muted">A sincronização em nuvem ainda não está configurada. O app funciona 100% offline; seus dados ficam neste aparelho.</p>}
+      {adapter && !st.user && <p className="text-sm text-muted">Entre para guardar seus treinos na nuvem, usar em outro aparelho e liberar o Coach IA. Sem conta, tudo continua funcionando offline.</p>}
       {adapter && !st.user && (
         <div className="space-y-2">
           <input className={inputCls} type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
           <input className={inputCls} type="password" placeholder="Senha" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
           <Button className="w-full" onClick={login}>Entrar e sincronizar</Button>
+          {supabase && <Button variant="ghost" className="w-full" onClick={register}>Criar conta</Button>}
         </div>
       )}
       {st.user && (
@@ -146,13 +157,13 @@ function CloudCard() {
         </div>
       )}
       {(err || st.message) && <p className="text-sm text-danger">{err || st.message}</p>}
-      <details className="text-sm">
+      {!supabase && <details className="text-sm">
         <summary className="cursor-pointer text-faint">Integrações (avançado)</summary>
         <div className="mt-2 space-y-2">
           <Field label="Endpoint do Coach IA (POST)" hint="Recebe { context } e responde JSON no schema do coach."><input className={inputCls} value={s.settings.coachEndpoint} onChange={(e) => updateSettings({ coachEndpoint: e.target.value })} placeholder="https://…/coach" /></Field>
           <Field label="Endpoint de sincronização (REST)" hint="POST /login, GET e PUT /state."><input className={inputCls} value={s.settings.syncEndpoint} onChange={(e) => updateSettings({ syncEndpoint: e.target.value })} placeholder="https://…/api" /></Field>
         </div>
-      </details>
+      </details>}
     </Card>
   )
 }
