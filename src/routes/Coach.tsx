@@ -4,6 +4,7 @@ import { buildContext, localCoach, remoteCoach, sanitize, type CoachAction } fro
 import { repRange } from '@/lib/phases'
 import { applyCoachAction, defaultWorkout, replaceExercise, resetExercise, restoreWorkout, setCoachResult, updatePlanExercise, updateProfile, useApp, getState } from '@/lib/store'
 import { fmtKg } from '@/lib/stats'
+import { supabase, supabaseCoach } from '@/lib/supabase'
 import type { Goal, Level, PlanExercise, WorkoutId } from '@/lib/types'
 import { ExercisePicker } from '@/components/ExercisePicker'
 import { Badge, Button, Card, Field, IconButton, Segmented, Stepper, cx, inputCls } from '@/components/ui'
@@ -33,7 +34,8 @@ function AiCoach() {
     const catalog = EXERCISES.map((e) => ({ id: e.id, name: e.name, group: e.group, equipment: e.equipment, pattern: e.pattern }))
     const ctx = buildContext(getState(), catalog)
     const ep = s.settings.coachEndpoint.trim()
-    let provider = ep && navigator.onLine ? remoteCoach(ep) : localCoach
+    const online = navigator.onLine
+    let provider = supabase && s.sync.user && online ? supabaseCoach(supabase) : ep && online ? remoteCoach(ep) : localCoach
     try {
       let out
       try { out = await provider.recommend(ctx) } catch (e) {
@@ -66,7 +68,7 @@ function AiCoach() {
           <textarea aria-label="Descreva suas limitações" className={cx(inputCls, 'py-2')} rows={2} value={p.limitations} onChange={(e) => updateProfile({ limitations: e.target.value })} placeholder="Ex.: dor lombar ao agachar, ombro direito estala" />
         </Field>
         <Button className="w-full" onClick={run} disabled={loading}>{loading ? 'Analisando…' : '✦ Gerar recomendações'}</Button>
-        <p className="text-[11px] text-faint">{s.settings.coachEndpoint ? 'Usando o Coach IA configurado no Perfil (com o coach offline como reserva).' : 'Coach offline ativo: regras de progressão e limitações, sem internet. O Coach IA (LLM) é ligado em Perfil → Integrações.'}</p>
+        <p className="text-[11px] text-faint">{supabase && s.sync.user ? 'Coach IA com Claude ativo (sem internet, o coach offline responde).' : supabase ? 'Entre na sua conta em Perfil para usar o Coach IA com Claude. Por enquanto responde o coach offline, por regras.' : s.settings.coachEndpoint ? 'Usando o Coach IA configurado no Perfil (com o coach offline como reserva).' : 'Coach offline ativo: regras de progressão e limitações, sem internet.'}</p>
       </Card>
 
       <div className="space-y-3">

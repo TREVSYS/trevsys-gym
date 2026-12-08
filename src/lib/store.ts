@@ -5,6 +5,7 @@ import { PHASES, SESSIONS_PER_PHASE, clampKg, repRange } from './phases'
 import { bestE1rm, e1rm, entriesVolume, uid } from './stats'
 import { cancelAlarm, celebrate, scheduleAlarm } from './audio'
 import { mergeStates, restSync, type SyncAdapter } from './sync'
+import { supabase, supabaseSync } from './supabase'
 import type { ActiveSession, AppState, BodyLog, PlanExercise, Profile, SessionRecord, SetLog, Settings, Workout, WorkoutId } from './types'
 
 const KEY = 'gymflow.state.v1'
@@ -315,6 +316,7 @@ export function loadDemoData() {
 
 // ───────── Cloud sync ─────────
 export function getSyncAdapter(): SyncAdapter | null {
+  if (supabase) return supabaseSync(supabase)
   const ep = state.settings.syncEndpoint.trim()
   return ep ? restSync(ep) : null
 }
@@ -338,6 +340,16 @@ export async function syncNow() {
   } catch (e) {
     setState((s) => ({ ...s, sync: { ...s.sync, status: 'error', message: (e as Error).message } }), { dirty: false })
   }
+}
+
+// Keep the signed-in user in step with the Supabase session (restored on launch, token refresh, sign-out).
+if (supabase) {
+  supabase.auth.onAuthStateChange((event, session) => {
+    const user = session?.user.email ?? undefined
+    if (user === state.sync.user) return
+    setState((s) => ({ ...s, sync: { ...s.sync, user, status: user ? 'idle' : 'off' } }), { dirty: false })
+    if (user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) void syncNow()
+  })
 }
 
 if (typeof window !== 'undefined') window.addEventListener('online', () => { if (state.sync.dirtySince) void syncNow() })
