@@ -28,7 +28,7 @@ export interface PlanExercise {
   reps: string
   weightKg: number
   restSeconds: number
-  /** True when the user or the coach changed it from the phase defaults. */
+  /** True when the user changed it from the phase defaults. */
   custom?: boolean
 }
 
@@ -113,7 +113,6 @@ export interface Settings {
   autoTimer: boolean
   sound: boolean
   vibrate: boolean
-  coachEndpoint: string
   syncEndpoint: string
 }
 
@@ -136,6 +135,5 @@ export interface AppState {
   settings: Settings
   timer: Timer
   sync: SyncState
-  coachResult: import('./coach').CoachResult | null
   updatedAt: number
 }

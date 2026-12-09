@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_WORKOUTS, getExercise } from './catalog'
-import type { CoachAction, CoachResult } from './coach'
 import { PHASES, SESSIONS_PER_PHASE, clampKg, repRange } from './phases'
 import { bestE1rm, e1rm, entriesVolume, uid } from './stats'
 import { cancelAlarm, celebrate, scheduleAlarm } from './audio'
@@ -34,10 +33,9 @@ function initialState(): AppState {
     active: null,
     sessions: [],
     body: [],
-    settings: { autoTimer: true, sound: true, vibrate: true, coachEndpoint: '', syncEndpoint: '' },
+    settings: { autoTimer: true, sound: true, vibrate: true, syncEndpoint: '' },
     timer: { endsAt: null, pausedRemaining: null, total: 0, label: '' },
     sync: { lastSyncedAt: null, dirtySince: null, status: 'off' },
-    coachResult: null,
     updatedAt: Date.now(),
   }
 }
@@ -198,7 +196,7 @@ function advanceWorkouts(ws: AppState['workouts'], phaseIndex: number, change: n
   return out
 }
 
-// ───────── Plan editing (manual + coach) ─────────
+// ───────── Plan editing (exercise swaps) ─────────
 /** Mirrors a plan change into today's session without touching sets already done. */
 function syncActive(s: AppState, w: WorkoutId, p: PlanExercise, replaced: boolean): AppState['active'] {
   const a = s.active
@@ -244,27 +242,6 @@ export function resetExercise(w: WorkoutId, slotId: string) {
     const workouts = { ...s.workouts, [w]: { ...s.workouts[w], exercises: s.workouts[w].exercises.map((p) => (p.slotId === slotId ? def : p)) } }
     return { ...s, workouts, active: syncActive(s, w, def, true) }
   })
-}
-
-export function restoreWorkout(w: WorkoutId) {
-  for (const p of state.workouts[w].exercises) resetExercise(w, p.slotId)
-}
-
-export function setCoachResult(r: CoachResult | null) { setState((s) => ({ ...s, coachResult: r })) }
-
-export function applyCoachAction(a: CoachAction) {
-  const s = state
-  const slot = s.workouts[a.workoutId].exercises.find((p) => p.exerciseId === a.originalExerciseId || p.defaultExerciseId === a.originalExerciseId)
-  if (!slot) return false
-  if (a.replacementExerciseId) replaceExercise(a.workoutId, slot.slotId, a.replacementExerciseId)
-  const patch: Partial<PlanExercise> = {}
-  if (a.sets != null) patch.sets = a.sets
-  if (a.reps) patch.reps = a.reps
-  if (a.weightKg != null) patch.weightKg = a.weightKg
-  if (a.restSeconds != null) patch.restSeconds = a.restSeconds
-  if (Object.keys(patch).length) updatePlanExercise(a.workoutId, slot.slotId, patch)
-  setState((st) => (st.coachResult ? { ...st, coachResult: { ...st.coachResult, applied: [...st.coachResult.applied, a.id] } } : st))
-  return true
 }
 
 // ───────── Rest timer ─────────
