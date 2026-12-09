@@ -1,4 +1,4 @@
-import { createHashHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
+import { Navigate, createHashHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import { Shell } from './components/Shell'
 import { Dashboard } from './routes/Dashboard'
 import { Workouts } from './routes/Workouts'
@@ -14,7 +14,11 @@ const routes = [
 ]
 
 // Hash history: works on any static host, offline from the service worker, and inside previews.
-export const router = createRouter({ routeTree: root.addChildren(routes), history: createHashHistory(), defaultPreload: 'intent' })
+export const router = createRouter({ routeTree: root.addChildren(routes), history: createHashHistory(),
+  defaultPreload: 'intent',
+  // An unknown address (old link, typo) opens the home screen instead of a bare "Not Found".
+  defaultNotFoundComponent: () => <Navigate to="/" replace />,
+})
 
 declare module '@tanstack/react-router' {
   interface Register { router: typeof router }

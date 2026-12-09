@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getExercise } from '@/lib/catalog'
 import { exportJson, getSyncAdapter, importJson, loadDemoData, resetAll, setState, syncNow, updateProfile, updateSettings, useApp } from '@/lib/store'
 import { e1rm } from '@/lib/stats'
 import { beepNow, unlockAudio } from '@/lib/audio'
 import { TrevsysMark } from '@/components/Logo'
-import { signUp, supabase } from '@/lib/supabase'
+import { authNotice, signUp, supabase } from '@/lib/supabase'
 import { Badge, Button, Card, Field, Segmented, Sheet, Stepper, Toggle, inputCls } from '@/components/ui'
 
 function bmiLabel(b: number) {
@@ -117,6 +117,12 @@ function CloudCard() {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState<string | null>(null)
   const adapter = getSyncAdapter()
+  const [notice, setNotice] = useState(authNotice)
+  useEffect(() => {
+    const h = () => setNotice(authNotice)
+    window.addEventListener('gymflow:auth-notice', h)
+    return () => window.removeEventListener('gymflow:auth-notice', h)
+  }, [])
   const login = async () => {
     setErr(null)
     try {
@@ -140,6 +146,7 @@ function CloudCard() {
       <div className="flex items-center justify-between"><h2 className="font-semibold">Conta & nuvem</h2>
         <Badge tone={st.status === 'error' ? 'danger' : st.user ? 'success' : 'neutral'}>{st.status === 'syncing' ? 'Sincronizando…' : st.status === 'error' ? 'Erro' : st.user ? 'Conectado' : 'Somente local'}</Badge></div>
       {!adapter && <p className="text-sm text-muted">A sincronização em nuvem ainda não está configurada. O app funciona 100% offline; seus dados ficam neste aparelho.</p>}
+      {notice && <p role="status" className={`rounded-xl p-2 text-sm ${notice.tone === 'ok' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>{notice.text}</p>}
       {adapter && !st.user && <p className="text-sm text-muted">Entre para guardar seus treinos na nuvem e usar em outro aparelho. Sem conta, tudo continua funcionando offline.</p>}
       {adapter && !st.user && (
         <div className="space-y-2">
