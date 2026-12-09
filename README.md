@@ -36,7 +36,7 @@ O app continua 100% offline sem configuração. A URL e a chave pública do proj
 
 Configuração do projeto, toda pelo painel do Supabase:
 
-1. **SQL Editor → New query:** cole `supabase/migrations/20261208000000_gymflow_state.sql` e clique em **Run**. Cria a tabela `user_state` com RLS.
+1. **SQL Editor → New query:** cole os arquivos de `supabase/migrations/` em ordem e clique em **Run**. Criam a tabela `user_state` com RLS e dão acesso a ela aos usuários logados. Se o editor recusar com "Only singular query allowed", rode um comando (terminado em `;`) por vez.
 2. **Authentication → URL Configuration:** coloque o endereço do app (ex.: `https://trevsys-gym.vercel.app`) em **Site URL**, para os links de confirmação de e-mail.
 
 Como funciona: cada usuário tem uma linha em `public.user_state` (snapshot JSON) e só o dono lê e grava. O app baixa o estado da nuvem, mescla com o local (sessões e medidas são unidas por id/data, o resto vale o mais recente) e envia o resultado. Roda 4 s após cada alteração quando há login, e ao voltar a conexão.
