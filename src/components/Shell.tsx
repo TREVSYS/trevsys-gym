@@ -8,7 +8,6 @@ import { cx } from './ui'
 const icons = {
   home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   dumbbell: 'M2 10h2v4H2zM20 10h2v4h-2zM5 7h3v10H5zM16 7h3v10h-3zM8 11h8v2H8z',
-  coach: 'M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4 7.2 17.9l.9-5.4L4.2 8.7l5.4-.8z',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
 }
@@ -19,7 +18,6 @@ export function Icon({ d, className }: { d: string; className?: string }) {
 const NAV = [
   { to: '/', label: 'Início', icon: icons.home },
   { to: '/treinos', label: 'Treinos', icon: icons.dumbbell },
-  { to: '/coach', label: 'Coach', icon: icons.coach },
   { to: '/historico', label: 'Histórico', icon: icons.chart },
   { to: '/perfil', label: 'Perfil', icon: icons.user },
 ] as const
@@ -59,7 +57,7 @@ export function Shell() {
 
       {/* Mobile bottom nav */}
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[#0E0E0E]/95 backdrop-blur lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-5">
+        <div className="mx-auto grid max-w-md grid-cols-4">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} className={cx('relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-[10px] font-medium', isActive(n.to) ? 'text-primary' : 'text-faint')}>
               <Icon d={n.icon} />{n.label}

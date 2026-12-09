@@ -1,5 +1,4 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { CoachResultSchema, type CoachProvider } from './coach'
 import type { SyncAdapter } from './sync'
 import type { AppState } from './types'
 
@@ -55,23 +54,6 @@ export function supabaseSync(client: SupabaseClient): SyncAdapter {
       const { data, error } = await client.from('user_state').select('state').maybeSingle()
       if (error) throw new Error(friendly(`Download falhou: ${error.message}`))
       return (data?.state as AppState | undefined) ?? null
-    },
-  }
-}
-
-/** Coach IA backed by the `coach` Edge Function (Claude). Requires a signed-in user. */
-export function supabaseCoach(client: SupabaseClient): CoachProvider {
-  return {
-    id: 'claude',
-    label: 'Coach IA (Claude)',
-    async recommend(ctx) {
-      const { data, error } = await client.functions.invoke('coach', { body: { context: ctx } })
-      if (error) {
-        let msg = error.message
-        try { const body = await (error as { context?: Response }).context?.json(); if (body?.error) msg = body.error } catch { /* keep default */ }
-        throw new Error(msg)
-      }
-      return CoachResultSchema.parse(data)
     },
   }
 }

@@ -140,7 +140,7 @@ function CloudCard() {
       <div className="flex items-center justify-between"><h2 className="font-semibold">Conta & nuvem</h2>
         <Badge tone={st.status === 'error' ? 'danger' : st.user ? 'success' : 'neutral'}>{st.status === 'syncing' ? 'Sincronizando…' : st.status === 'error' ? 'Erro' : st.user ? 'Conectado' : 'Somente local'}</Badge></div>
       {!adapter && <p className="text-sm text-muted">A sincronização em nuvem ainda não está configurada. O app funciona 100% offline; seus dados ficam neste aparelho.</p>}
-      {adapter && !st.user && <p className="text-sm text-muted">Entre para guardar seus treinos na nuvem, usar em outro aparelho e liberar o Coach IA. Sem conta, tudo continua funcionando offline.</p>}
+      {adapter && !st.user && <p className="text-sm text-muted">Entre para guardar seus treinos na nuvem e usar em outro aparelho. Sem conta, tudo continua funcionando offline.</p>}
       {adapter && !st.user && (
         <div className="space-y-2">
           <input className={inputCls} type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
@@ -160,7 +160,6 @@ function CloudCard() {
       {!supabase && <details className="text-sm">
         <summary className="cursor-pointer text-faint">Integrações (avançado)</summary>
         <div className="mt-2 space-y-2">
-          <Field label="Endpoint do Coach IA (POST)" hint="Recebe { context } e responde JSON no schema do coach."><input className={inputCls} value={s.settings.coachEndpoint} onChange={(e) => updateSettings({ coachEndpoint: e.target.value })} placeholder="https://…/coach" /></Field>
           <Field label="Endpoint de sincronização (REST)" hint="POST /login, GET e PUT /state."><input className={inputCls} value={s.settings.syncEndpoint} onChange={(e) => updateSettings({ syncEndpoint: e.target.value })} placeholder="https://…/api" /></Field>
         </div>
       </details>}
