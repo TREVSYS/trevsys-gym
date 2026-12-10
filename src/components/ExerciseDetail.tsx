@@ -1,4 +1,5 @@
 import { EQUIPMENT_LABEL, GROUP_LABEL, getExercise } from '@/lib/catalog'
+import { ExerciseVideo } from './ExerciseVideo'
 import { MuscleFigure } from './MuscleFigure'
 import { Badge } from './ui'
 
@@ -11,6 +12,7 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
         <div className="flex flex-wrap gap-1"><Badge tone="primary">{GROUP_LABEL[e.group]}</Badge><Badge>{EQUIPMENT_LABEL[e.equipment]}</Badge>{e.compound && <Badge>Multiarticular</Badge>}</div>
         <p><span className="text-faint">Primários: </span>{e.primary.join(', ')}</p>
         {e.secondary.length > 0 && <p><span className="text-faint">Secundários: </span>{e.secondary.join(', ')}</p>}
+        <ExerciseVideo exerciseId={exerciseId} />
         {e.posture && <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-2 text-amber-200">⚠ {e.posture}</p>}
         <div>
           <div className="mb-1 text-xs font-semibold text-success">Dicas de execução</div>
