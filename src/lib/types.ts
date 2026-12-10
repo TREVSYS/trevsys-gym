@@ -135,5 +135,7 @@ export interface AppState {
   settings: Settings
   timer: Timer
   sync: SyncState
+  /** Pinned demonstration video (YouTube id) per exercise id, chosen by the user. */
+  videos?: Record<string, string>
   updatedAt: number
 }

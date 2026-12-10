@@ -199,3 +199,19 @@ export function similarExercises(id: string, limit = 6): Exercise[] {
   const near = EXERCISES.filter((e) => e.id !== id && e.pattern !== base.pattern && e.group === base.group && e.compound === base.compound)
   return [...same, ...near].slice(0, limit)
 }
+
+// ───────── Demonstration videos ─────────
+/** Search terms for the YouTube demonstration of an exercise: the main name plus "execução correta". */
+export function videoQuery(e: Exercise): string {
+  const main = e.name.split(' / ')[0].replace(/\s*\(.*?\)\s*/g, ' ').replace(/ na Estação| com Tornozeleira/g, '').trim()
+  return `${main} como fazer execução correta`
+}
+export const videoSearchUrl = (e: Exercise) => `https://www.youtube.com/results?search_query=${encodeURIComponent(videoQuery(e))}`
+
+/** Extracts the 11-char video id from any YouTube link (watch, youtu.be, shorts, embed) or a bare id. */
+export function parseYoutubeId(input: string): string | null {
+  const t = input.trim()
+  if (/^[\w-]{11}$/.test(t)) return t
+  const m = t.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([\w-]{11})/)
+  return m ? m[1] : null
+}

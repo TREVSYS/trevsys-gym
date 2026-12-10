@@ -262,6 +262,16 @@ export function stopTimer() {
   setState((s) => ({ ...s, timer: { endsAt: null, pausedRemaining: null, total: 0, label: '' } }), { dirty: false })
 }
 
+// ───────── Exercise videos ─────────
+export function setExerciseVideo(exerciseId: string, youtubeId: string | null) {
+  setState((s) => {
+    const videos = { ...(s.videos ?? {}) }
+    if (youtubeId) videos[exerciseId] = youtubeId
+    else delete videos[exerciseId]
+    return { ...s, videos }
+  })
+}
+
 // ───────── Backup ─────────
 export function exportJson(): string { return JSON.stringify(state, null, 2) }
 export function importJson(text: string) {
