@@ -6,6 +6,7 @@ import { addSet, discardSession, finishSession, removeSet, replaceExercise, rese
 import { e1rm, fmtDuration, fmtKg, lastEntryFor } from '@/lib/stats'
 import type { PlanExercise, SessionEntry, WorkoutId } from '@/lib/types'
 import { ExerciseDetail } from '@/components/ExerciseDetail'
+import { ExerciseThumb } from '@/components/ExerciseDemo'
 import { ExercisePicker } from '@/components/ExercisePicker'
 import { MuscleFigure } from '@/components/MuscleFigure'
 import { Badge, Button, Card, IconButton, Sheet, cx } from '@/components/ui'
@@ -128,8 +129,8 @@ function ExerciseCard({ w, plan, entry }: { w: WorkoutId; plan: PlanExercise; en
   return (
     <Card className={cx('p-0', allDone && 'border-success/40')}>
       <div className="flex items-start gap-3 p-4 pb-2">
-        <button onClick={() => setOpen((o) => !o)} className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-card-2" aria-label="Ver detalhes do exercício">
-          <MuscleFigure group={ex.group} pattern={ex.pattern} className="h-11" />
+        <button onClick={() => setOpen((o) => !o)} className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#111]" aria-label="Ver como fazer o exercício">
+          <ExerciseThumb exerciseId={ex.id} className="size-14" />
         </button>
         <div className="min-w-0 flex-1">
           <button onClick={() => setOpen((o) => !o)} className="text-left font-semibold leading-snug">{ex.name}</button>

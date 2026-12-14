@@ -4,8 +4,9 @@ import { setExerciseVideo, useApp } from '@/lib/store'
 import { Button } from './ui'
 
 /**
- * Demonstration video for an exercise. By default it opens a YouTube search for the exercise;
- * once the user pins a video (pasting its link), that video plays embedded right here.
+ * Optional real video for an exercise (the animated demo above is always shown).
+ * Once the user pins a video by pasting its link, it plays embedded right here;
+ * until then there is only a discreet link to search YouTube.
  */
 export function ExerciseVideo({ exerciseId }: { exerciseId: string }) {
   const e = getExercise(exerciseId)
@@ -23,8 +24,8 @@ export function ExerciseVideo({ exerciseId }: { exerciseId: string }) {
 
   return (
     <div className="space-y-2">
-      <div className="text-xs font-semibold text-primary">Vídeo de execução</div>
-      {pinned ? (
+      <div className="text-xs font-semibold text-primary">{pinned ? 'Seu vídeo de execução' : 'Vídeo real (opcional)'}</div>
+      {pinned && (
         <div className="aspect-video overflow-hidden rounded-xl bg-black">
           <iframe
             className="size-full"
@@ -35,11 +36,6 @@ export function ExerciseVideo({ exerciseId }: { exerciseId: string }) {
             allowFullScreen
           />
         </div>
-      ) : (
-        <a href={videoSearchUrl(e)} target="_blank" rel="noopener noreferrer"
-          className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white active:scale-[0.98]">
-          ▶ Ver vídeos de execução no YouTube
-        </a>
       )}
       {editing ? (
         <div className="space-y-2">
@@ -54,8 +50,8 @@ export function ExerciseVideo({ exerciseId }: { exerciseId: string }) {
         </div>
       ) : (
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+          <a className="text-muted underline" href={videoSearchUrl(e)} target="_blank" rel="noopener noreferrer">{pinned ? 'Buscar outros' : 'Buscar no YouTube'}</a>
           <button className="text-muted underline" onClick={() => setEditing(true)}>{pinned ? 'Trocar vídeo' : 'Fixar um vídeo aqui (colar link)'}</button>
-          {pinned && <a className="text-muted underline" href={videoSearchUrl(e)} target="_blank" rel="noopener noreferrer">Buscar outros</a>}
           {pinned && <button className="text-muted underline" onClick={() => setExerciseVideo(exerciseId, null)}>Remover</button>}
         </div>
       )}
