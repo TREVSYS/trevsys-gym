@@ -1,5 +1,5 @@
 import { EQUIPMENT_LABEL, GROUP_LABEL, getExercise } from '@/lib/catalog'
-import { ExerciseDemo } from './ExerciseDemo'
+import { ExerciseMedia } from './ExerciseMedia'
 import { ExerciseVideo } from './ExerciseVideo'
 import { MuscleFigure } from './MuscleFigure'
 import { Badge } from './ui'
@@ -8,8 +8,8 @@ export function ExerciseDetail({ exerciseId }: { exerciseId: string }) {
   const e = getExercise(exerciseId)
   return (
     <div className="space-y-4 text-sm">
-      <div className="grid gap-2 sm:grid-cols-[1fr_110px]">
-        <ExerciseDemo exerciseId={exerciseId} />
+      <div className="grid items-start gap-2 sm:grid-cols-[1fr_110px]">
+        <ExerciseMedia exerciseId={exerciseId} />
         <div className="hidden items-center justify-center rounded-2xl bg-card-2 p-1 sm:flex"><MuscleFigure group={e.group} pattern={e.pattern} className="h-44" /></div>
       </div>
       <div className="space-y-3">

@@ -4,9 +4,8 @@ import { setExerciseVideo, useApp } from '@/lib/store'
 import { Button } from './ui'
 
 /**
- * Optional real video for an exercise (the animated demo above is always shown).
- * Once the user pins a video by pasting its link, it plays embedded right here;
- * until then there is only a discreet link to search YouTube.
+ * Controls for choosing the real video shown above (ExerciseMedia): search YouTube,
+ * or pin your own video by pasting its link, which then replaces the suggested one.
  */
 export function ExerciseVideo({ exerciseId }: { exerciseId: string }) {
   const e = getExercise(exerciseId)
@@ -24,19 +23,7 @@ export function ExerciseVideo({ exerciseId }: { exerciseId: string }) {
 
   return (
     <div className="space-y-2">
-      <div className="text-xs font-semibold text-primary">{pinned ? 'Seu vídeo de execução' : 'Vídeo real (opcional)'}</div>
-      {pinned && (
-        <div className="aspect-video overflow-hidden rounded-xl bg-black">
-          <iframe
-            className="size-full"
-            src={`https://www.youtube-nocookie.com/embed/${pinned}?rel=0&playsinline=1`}
-            title={`Vídeo: ${e.name}`}
-            loading="lazy"
-            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
-        </div>
-      )}
+      <div className="text-xs font-semibold text-primary">{pinned ? 'Você fixou seu próprio vídeo' : 'Prefere outro vídeo?'}</div>
       {editing ? (
         <div className="space-y-2">
           <input value={link} onChange={(ev) => setLink(ev.target.value)} onKeyDown={(ev) => ev.key === 'Enter' && save()} autoFocus
@@ -51,8 +38,8 @@ export function ExerciseVideo({ exerciseId }: { exerciseId: string }) {
       ) : (
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
           <a className="text-muted underline" href={videoSearchUrl(e)} target="_blank" rel="noopener noreferrer">{pinned ? 'Buscar outros' : 'Buscar no YouTube'}</a>
-          <button className="text-muted underline" onClick={() => setEditing(true)}>{pinned ? 'Trocar vídeo' : 'Fixar um vídeo aqui (colar link)'}</button>
-          {pinned && <button className="text-muted underline" onClick={() => setExerciseVideo(exerciseId, null)}>Remover</button>}
+          <button className="text-muted underline" onClick={() => setEditing(true)}>{pinned ? 'Trocar vídeo' : 'Usar meu vídeo (colar link)'}</button>
+          {pinned && <button className="text-muted underline" onClick={() => setExerciseVideo(exerciseId, null)}>Voltar ao vídeo sugerido</button>}
         </div>
       )}
     </div>
