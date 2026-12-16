@@ -66,7 +66,7 @@ function BuilderBody({ onClose, editId, onSaved }: { onClose: () => void; editId
             <div className="mt-2 font-semibold">Montar do zero</div>
             <div className="mt-1 text-sm text-muted">Você escolhe cada exercício, a ordem e o nome do treino.</div>
           </button>
-          <button onClick={() => setStep('help')} className="rounded-2xl border border-primary/40 bg-gradient-to-br from-[#1d1b33] to-card p-4 text-left hover:border-primary">
+          <button onClick={() => setStep('help')} className="rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/10 to-card p-4 text-left hover:border-primary">
             <div className="text-2xl">✨</div>
             <div className="mt-2 font-semibold">Montar com ajuda</div>
             <div className="mt-1 text-sm text-muted">Diga o que quer treinar e o app sugere um treino equilibrado. Depois você ajusta.</div>
