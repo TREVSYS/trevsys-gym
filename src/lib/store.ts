@@ -15,7 +15,7 @@ function phaseExercise(p: PlanExercise, phaseIndex: number): PlanExercise {
   return { ...p, sets: ex.compound ? ph.setsCompound : ph.setsIsolation, reps: ph.reps, restSeconds: ph.restSeconds }
 }
 
-export function defaultWorkout(id: WorkoutId, phaseIndex = 0): Workout {
+export function defaultWorkout(id: 'A' | 'B' | 'C', phaseIndex = 0): Workout {
   const d = DEFAULT_WORKOUTS[id]
   return {
     id, name: d.name, focus: d.focus,
@@ -183,7 +183,7 @@ export function finishSession(): FinishSummary | null {
 
 function advanceWorkouts(ws: AppState['workouts'], phaseIndex: number, change: number): AppState['workouts'] {
   const out = { ...ws }
-  for (const id of ['A', 'B', 'C'] as WorkoutId[]) {
+  for (const id of Object.keys(ws)) {
     out[id] = { ...ws[id], exercises: ws[id].exercises.map((p) => {
       const ex = getExercise(p.exerciseId)
       const next = phaseExercise(p, phaseIndex)
@@ -236,12 +236,78 @@ export function replaceExercise(w: WorkoutId, slotId: string, exerciseId: string
 }
 
 export function resetExercise(w: WorkoutId, slotId: string) {
-  const def = defaultWorkout(w, state.plan.phaseIndex).exercises.find((p) => p.slotId === slotId)
-  if (!def) return
+  const cur = state.workouts[w]?.exercises.find((p) => p.slotId === slotId)
+  if (!cur) return
+  const def = newSlot(cur.slotId, cur.defaultExerciseId, state.plan.phaseIndex)
   setState((s) => {
     const workouts = { ...s.workouts, [w]: { ...s.workouts[w], exercises: s.workouts[w].exercises.map((p) => (p.slotId === slotId ? def : p)) } }
     return { ...s, workouts, active: syncActive(s, w, def, true) }
   })
+}
+
+// ───────── Workout list (built-in A/B/C + user-created) ─────────
+function newSlot(slotId: string, exerciseId: string, phaseIndex: number): PlanExercise {
+  return phaseExercise({ slotId, defaultExerciseId: exerciseId, exerciseId, sets: 3, reps: '', restSeconds: 60, weightKg: getExercise(exerciseId).defaultWeightKg }, phaseIndex)
+}
+
+/** Workout ids in display and rotation order (A, B, C, then the user's D, E...). */
+export const workoutIds = (ws: AppState['workouts']): WorkoutId[] => Object.keys(ws).sort()
+
+/** The workout after the last one trained, cycling through every workout in order. */
+export function nextWorkoutId(s: Pick<AppState, 'sessions' | 'workouts'>): WorkoutId {
+  const ids = workoutIds(s.workouts)
+  const last = s.sessions[s.sessions.length - 1]?.workoutId
+  const i = last ? ids.indexOf(last) : -1
+  if (i >= 0) return ids[(i + 1) % ids.length]
+  // Last trained workout was deleted: continue with the first one after it alphabetically.
+  return (last && ids.find((id) => id > last)) || ids[0]
+}
+
+/** First free letter, preferring one that never appeared in the history so old sessions keep their meaning. */
+export function freeWorkoutId(s: AppState = state): WorkoutId | null {
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+  const used = new Set(s.sessions.map((x) => x.workoutId))
+  return letters.find((l) => !s.workouts[l] && !used.has(l)) ?? letters.find((l) => !s.workouts[l]) ?? null
+}
+
+export const MAX_WORKOUT_EXERCISES = 12
+
+/**
+ * Creates a workout (no id) or replaces the exercise list of an existing one.
+ * Exercises kept from before keep their sets, loads and history; new ones start from the phase defaults.
+ */
+export function saveWorkout(input: { id?: WorkoutId; name: string; focus: string; exerciseIds: string[] }): WorkoutId | null {
+  const id = input.id ?? freeWorkoutId()
+  if (!id || input.exerciseIds.length === 0) return null
+  setState((s) => {
+    const prev = s.workouts[id]
+    const pool = [...(prev?.exercises ?? [])]
+    const exercises = input.exerciseIds.slice(0, MAX_WORKOUT_EXERCISES).map((exId) => {
+      const i = pool.findIndex((p) => p.exerciseId === exId)
+      if (i >= 0) return pool.splice(i, 1)[0]
+      return newSlot(`${id}-${uid()}`, exId, s.plan.phaseIndex)
+    })
+    const name = input.name.trim() || `Treino ${id}`
+    const workout: Workout = { ...(prev ?? {}), id, name, focus: input.focus.trim(), exercises, custom: prev ? prev.custom : true }
+    return { ...s, workouts: { ...s.workouts, [id]: workout } }
+  })
+  return id
+}
+
+/** Deletes a workout. Its past sessions stay in the history. The last workout and the one in progress can't be deleted. */
+export function deleteWorkout(id: WorkoutId): boolean {
+  if (state.active?.workoutId === id || !state.workouts[id] || Object.keys(state.workouts).length <= 1) return false
+  setState((s) => {
+    const workouts = { ...s.workouts }
+    delete workouts[id]
+    return { ...s, workouts }
+  })
+  return true
+}
+
+/** Brings back a built-in workout (A, B or C) that was deleted. */
+export function restoreDefaultWorkout(id: 'A' | 'B' | 'C') {
+  setState((s) => ({ ...s, workouts: { ...s.workouts, [id]: defaultWorkout(id, s.plan.phaseIndex) } }))
 }
 
 // ───────── Rest timer ─────────
@@ -285,7 +351,7 @@ export function resetAll() { setState(() => initialState()) }
 export function loadDemoData() {
   const s0 = initialState()
   const sessions: SessionRecord[] = []
-  const order: WorkoutId[] = ['A', 'B', 'C']
+  const order = ['A', 'B', 'C'] as const
   const now = Date.now()
   for (let i = 0; i < 9; i++) {
     const w = order[i % 3]
