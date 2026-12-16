@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { EQUIPMENT_LABEL, GROUP_LABEL, getExercise } from '@/lib/catalog'
 import { PHASES } from '@/lib/phases'
-import { addSet, discardSession, finishSession, removeSet, replaceExercise, resetExercise, setNote, startSession, startTimer, toggleSet, updateSet, useApp, type FinishSummary } from '@/lib/store'
+import { addSet, deleteWorkout, discardSession, nextWorkoutId, restoreDefaultWorkout, workoutIds, finishSession, removeSet, replaceExercise, resetExercise, setNote, startSession, startTimer, toggleSet, updateSet, useApp, type FinishSummary } from '@/lib/store'
 import { e1rm, fmtDuration, fmtKg, lastEntryFor } from '@/lib/stats'
 import type { PlanExercise, SessionEntry, WorkoutId } from '@/lib/types'
 import { ExerciseDetail } from '@/components/ExerciseDetail'
@@ -10,20 +10,21 @@ import { ExerciseThumb } from '@/components/ExerciseDemo'
 import { ExercisePicker } from '@/components/ExercisePicker'
 import { MuscleFigure } from '@/components/MuscleFigure'
 import { Badge, Button, Card, IconButton, Sheet, cx } from '@/components/ui'
-import { nextWorkoutId } from './Dashboard'
+import { WorkoutBuilder } from '@/components/WorkoutBuilder'
 import { useNow } from '@/components/RestTimer'
-
-const IDS: WorkoutId[] = ['A', 'B', 'C']
 
 export function Workouts() {
   const s = useApp()
   const search = useSearch({ from: '/treinos' })
   const nav = useNavigate()
-  const selected: WorkoutId = search.w ?? s.active?.workoutId ?? nextWorkoutId(s.sessions)
+  const wanted = search.w ?? s.active?.workoutId
+  const selected: WorkoutId = wanted && s.workouts[wanted] ? wanted : nextWorkoutId(s)
   const select = (w: WorkoutId) => nav({ to: '/treinos', search: { w }, replace: true })
   const [summary, setSummary] = useState<FinishSummary | null>(null)
   const [confirmFinish, setConfirmFinish] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const [builder, setBuilder] = useState<{ editId?: WorkoutId } | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const workout = s.workouts[selected]
   const running = s.active?.workoutId === selected ? s.active : null
   const now = useNow(1000)
@@ -33,7 +34,8 @@ export function Workouts() {
 
   return (
     <div className="space-y-4">
-      <WorkoutCarousel selected={selected} onSelect={select} />
+      <WorkoutCarousel selected={selected} onSelect={select} onNew={() => setBuilder({})} />
+      <div className="-mt-2 flex justify-end"><button onClick={() => setBuilder({})} className="text-sm font-semibold text-primary">+ Novo treino</button></div>
 
       {s.active && s.active.workoutId !== selected && (
         <Card className="border-success/40 text-sm">Treino {s.active.workoutId} em andamento. <button className="font-semibold text-success underline" onClick={() => select(s.active!.workoutId)}>Voltar para ele</button></Card>
@@ -56,7 +58,11 @@ export function Workouts() {
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm text-muted">Fase: <span className="text-ink">{PHASES[s.plan.phaseIndex].name}</span> · {workout.exercises.length} exercícios</div>
-          <Button onClick={() => startSession(selected)} disabled={!!s.active}>▶ Iniciar {workout.name}</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setBuilder({ editId: selected })} aria-label={`Editar ${workout.name}`}>✎ Editar</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(true)} disabled={workoutIds(s.workouts).length <= 1} aria-label={`Excluir ${workout.name}`}>🗑</Button>
+            <Button onClick={() => startSession(selected)} disabled={!!s.active}>▶ Iniciar {workout.name}</Button>
+          </div>
         </div>
       )}
 
@@ -79,12 +85,17 @@ export function Workouts() {
         <p className="text-sm text-muted">As séries de hoje não serão salvas.</p>
         <div className="mt-4 flex gap-2"><Button variant="outline" className="flex-1" onClick={() => setConfirmDiscard(false)}>Voltar</Button><Button variant="danger" className="flex-1" onClick={() => { setConfirmDiscard(false); discardSession() }}>Descartar</Button></div>
       </Sheet>
+      <Sheet open={confirmDelete} onClose={() => setConfirmDelete(false)} title={`Excluir ${workout.name}?`}>
+        <p className="text-sm text-muted">O treino sai da sua rotação. Os treinos que você já fez com ele continuam no histórico.{['A', 'B', 'C'].includes(selected) ? ' Dá para trazer o treino original de volta depois, aqui mesmo.' : ''}</p>
+        <div className="mt-4 flex gap-2"><Button variant="outline" className="flex-1" onClick={() => setConfirmDelete(false)}>Voltar</Button><Button variant="danger" className="flex-1" onClick={() => { setConfirmDelete(false); if (deleteWorkout(selected)) nav({ to: '/treinos', search: {}, replace: true }) }}>Excluir</Button></div>
+      </Sheet>
+      <WorkoutBuilder open={!!builder} editId={builder?.editId} onClose={() => setBuilder(null)} onSaved={select} />
       <FinishModal summary={summary} onClose={() => setSummary(null)} />
     </div>
   )
 }
 
-function WorkoutCarousel({ selected, onSelect }: { selected: WorkoutId; onSelect: (w: WorkoutId) => void }) {
+function WorkoutCarousel({ selected, onSelect, onNew }: { selected: WorkoutId; onSelect: (w: WorkoutId) => void; onNew: () => void }) {
   const s = useApp()
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -93,7 +104,7 @@ function WorkoutCarousel({ selected, onSelect }: { selected: WorkoutId; onSelect
   }, [selected])
   return (
     <div ref={ref} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:px-0">
-      {IDS.map((id) => {
+      {workoutIds(s.workouts).map((id) => {
         const w = s.workouts[id]
         const swapped = w.exercises.filter((p) => p.exerciseId !== p.defaultExerciseId).length
         const groups = [...new Set(w.exercises.map((p) => getExercise(p.exerciseId).group))]
@@ -110,6 +121,16 @@ function WorkoutCarousel({ selected, onSelect }: { selected: WorkoutId; onSelect
           </button>
         )
       })}
+      <button onClick={onNew} className="flex w-[60%] shrink-0 snap-center flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-primary/50 p-4 text-center text-primary transition hover:bg-primary/5 sm:w-[30%] lg:w-auto">
+        <span className="text-2xl font-black">+</span>
+        <span className="text-sm font-semibold">Novo treino</span>
+        <span className="text-[11px] text-faint">do zero ou com ajuda</span>
+      </button>
+      {(['A', 'B', 'C'] as const).filter((id) => !s.workouts[id]).map((id) => (
+        <button key={id} onClick={() => { restoreDefaultWorkout(id); onSelect(id) }} className="flex w-[50%] shrink-0 snap-center flex-col items-center justify-center rounded-2xl border border-dashed border-line p-4 text-center text-xs text-muted sm:w-[26%] lg:w-auto">
+          ↺ Restaurar Treino {id} original
+        </button>
+      ))}
     </div>
   )
 }

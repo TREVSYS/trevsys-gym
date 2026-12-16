@@ -1,4 +1,5 @@
-export type WorkoutId = 'A' | 'B' | 'C'
+/** One letter, A–Z. A, B and C are the built-in plan; the rest are workouts the user created. */
+export type WorkoutId = string
 export type MuscleGroup = 'costas' | 'peito' | 'pernas' | 'ombros' | 'bracos'
 export type Equipment = 'mbx' | 'academia' | 'livre'
 export type Goal = 'hipertrofia' | 'emagrecimento' | 'forca'
@@ -37,6 +38,8 @@ export interface Workout {
   name: string
   focus: string
   exercises: PlanExercise[]
+  /** True for workouts the user created (by hand or with the assistant). */
+  custom?: boolean
 }
 
 export interface SetLog {

@@ -1,4 +1,4 @@
-import type { Equipment, Exercise, MuscleGroup, WorkoutId } from './types'
+import type { Equipment, Exercise, MuscleGroup } from './types'
 
 type Def = Omit<Exercise, 'compound'> & { compound?: boolean }
 const ex = (d: Def): Exercise => ({ compound: false, ...d })
@@ -172,7 +172,7 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   mbx: 'Estação MBX', academia: 'Aparelho de Academia', livre: 'Peso Livre',
 }
 
-export const DEFAULT_WORKOUTS: Record<WorkoutId, { name: string; focus: string; exerciseIds: string[] }> = {
+export const DEFAULT_WORKOUTS: Record<'A' | 'B' | 'C', { name: string; focus: string; exerciseIds: string[] }> = {
   A: { name: 'Treino A', focus: 'Costas, Bíceps e Trapézio', exerciseIds: ['mbx-puxada-frente', 'mbx-remada-baixa', 'mbx-face-pull', 'mbx-rosca-polia', 'mbx-rosca-martelo-corda', 'mbx-encolhimento'] },
   B: { name: 'Treino B', focus: 'Pernas, Glúteos e Panturrilhas', exerciseIds: ['mbx-extensora', 'mbx-flexora-pe', 'mbx-hack-prensa', 'mbx-abducao-polia', 'mbx-aducao-polia', 'mbx-panturrilha-pe'] },
   C: { name: 'Treino C', focus: 'Peito, Ombros e Tríceps', exerciseIds: ['mbx-supino-maquina', 'mbx-voador', 'mbx-desenvolvimento', 'mbx-elevacao-lateral', 'mbx-triceps-pulley', 'mbx-triceps-testa'] },
