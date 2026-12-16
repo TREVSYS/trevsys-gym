@@ -29,7 +29,7 @@ export function Shell() {
   return (
     <div className="min-h-dvh lg:flex">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-[#0E0E0E] p-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-nav p-5 lg:flex">
         <Logo />
         <nav className="mt-8 space-y-1">
           {NAV.map((n) => (
@@ -56,7 +56,7 @@ export function Shell() {
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[#0E0E0E]/95 backdrop-blur lg:hidden">
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-nav/95 backdrop-blur lg:hidden">
         <div className="mx-auto grid max-w-md grid-cols-4">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} className={cx('relative flex min-h-16 flex-col items-center justify-center gap-0.5 text-[10px] font-medium', isActive(n.to) ? 'text-primary' : 'text-faint')}>

@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { onPR } from '@/lib/store'
 import { getExercise } from '@/lib/catalog'
+import { usePalette } from '@/lib/theme'
 
 export function PrCelebration() {
+  const pal = usePalette()
   const [ev, setEv] = useState<{ name: string; weightKg: number; reps: number; e1rm: number; key: number } | null>(null)
   useEffect(() => onPR((e) => {
     setEv({ name: getExercise(e.exerciseId).name, weightKg: e.weightKg, reps: e.reps, e1rm: e.e1rm, key: Date.now() })
   }), [])
   useEffect(() => { if (!ev) return; const t = setTimeout(() => setEv(null), 2800); return () => clearTimeout(t) }, [ev])
   if (!ev) return null
-  const colors = ['#B9B4FF', '#8E84FF', '#22C55E', '#F5F5F5']
+  const colors = [pal.primary, pal.secondary, '#22C55E', '#F5F5F5']
   return (
     <div key={ev.key} className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center" aria-live="assertive">
       {Array.from({ length: 28 }, (_, i) => {

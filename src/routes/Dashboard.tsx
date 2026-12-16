@@ -4,7 +4,7 @@ import { PHASES, SESSIONS_PER_PHASE } from '@/lib/phases'
 import { getExercise } from '@/lib/catalog'
 import { fmtKg, startOfWeek, streakWeeks, weeklyVolume } from '@/lib/stats'
 import { BarChart } from '@/components/Charts'
-import { TrevsysMark } from '@/components/Logo'
+import { BrandMark } from '@/components/Logo'
 import { Button, Card, Stat, cx } from '@/components/ui'
 import type { WorkoutId } from '@/lib/types'
 
@@ -40,10 +40,10 @@ export function Dashboard() {
           <h1 className="text-2xl font-bold tracking-tight">Hoje é dia de <span className="text-primary">{w.name}</span></h1>
           <p className="text-sm text-faint">{w.focus}</p>
         </div>
-        <div className="hidden sm:block"><TrevsysMark size={56} /></div>
+        <div className="hidden sm:block"><BrandMark size={56} /></div>
       </section>
 
-      <Card className="relative overflow-hidden border-primary/30 bg-gradient-to-br from-[#1b1a2e] to-card">
+      <Card className="relative overflow-hidden border-primary/30 bg-gradient-to-br from-primary/10 to-card">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-primary">Ciclo {s.plan.cycle} · Fase {s.plan.phaseIndex + 1}/4</div>

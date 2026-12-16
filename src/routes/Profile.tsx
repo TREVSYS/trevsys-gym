@@ -3,7 +3,8 @@ import { getExercise } from '@/lib/catalog'
 import { exportJson, getSyncAdapter, importJson, loadDemoData, resetAll, setState, syncNow, updateProfile, updateSettings, useApp } from '@/lib/store'
 import { e1rm } from '@/lib/stats'
 import { beepNow, unlockAudio } from '@/lib/audio'
-import { TrevsysMark } from '@/components/Logo'
+import { BrandMark } from '@/components/Logo'
+import { THEMES, themeId, type ThemeId } from '@/lib/theme'
 import { authNotice, signUp, supabase } from '@/lib/supabase'
 import { Badge, Button, Card, Field, Segmented, Sheet, Stepper, Toggle, inputCls } from '@/components/ui'
 
@@ -37,15 +38,15 @@ export function ProfilePage() {
 
   const download = () => {
     const blob = new Blob([exportJson()], { type: 'application/json' })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `gymflow-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click()
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `home-workout-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click()
   }
   const upload = async (f: File) => { try { importJson(await f.text()); setMsg('Backup restaurado.') } catch (e) { setMsg(`Falha: ${(e as Error).message}`) } }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <TrevsysMark size={52} />
-        <div><h1 className="text-2xl font-bold tracking-tight">{p.name || 'Seu perfil'}</h1><p className="text-sm text-faint">GymFlow by TREVSYS</p></div>
+        <BrandMark size={52} />
+        <div><h1 className="text-2xl font-bold tracking-tight">{p.name || 'Seu perfil'}</h1><p className="text-sm text-faint">Home Workout by TREVSYS</p></div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -77,6 +78,26 @@ export function ProfilePage() {
               <li key={id} className="flex justify-between gap-2 py-1.5"><span className="truncate">{getExercise(id).name}</span><span className="shrink-0 tabular-nums text-muted">{b.kg} kg × {b.reps} <span className="text-faint">· 1RM {b.e}</span></span></li>
             ))}
           </ul>
+        </Card>
+
+        <Card className="space-y-3">
+          <h2 className="font-semibold">Aparência</h2>
+          <p className="text-sm text-muted">Escolha as cores do app.</p>
+          <div role="radiogroup" aria-label="Tema de cores" className="grid grid-cols-2 gap-2">
+            {(Object.keys(THEMES) as ThemeId[]).map((id) => {
+              const t = THEMES[id]
+              const on = themeId(s.settings.theme) === id
+              return (
+                <button key={id} role="radio" aria-checked={on} onClick={() => updateSettings({ theme: id })}
+                  className={`flex min-h-14 items-center gap-3 rounded-xl border p-3 text-left text-sm font-medium transition ${on ? 'border-primary bg-primary/10' : 'border-line hover:border-muted'}`}>
+                  <span className="flex shrink-0 overflow-hidden rounded-full border border-white/10" aria-hidden="true">
+                    <span className="size-5" style={{ background: t.bg }} /><span className="size-5" style={{ background: t.primary }} /><span className="size-5" style={{ background: t.secondary }} />
+                  </span>
+                  {t.label}
+                </button>
+              )
+            })}
+          </div>
         </Card>
 
         <Card className="space-y-1">

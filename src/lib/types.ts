@@ -114,6 +114,8 @@ export interface Settings {
   sound: boolean
   vibrate: boolean
   syncEndpoint: string
+  /** Colour theme: "original" (lilac) or "lima" (from the Home Workout logo). */
+  theme?: string
 }
 
 export interface SyncState {
