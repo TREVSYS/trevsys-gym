@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { palette } from './theme'
 
 /**
  * A tiny 2D "rig" used to draw the exercise demonstrations.
@@ -18,7 +19,7 @@ export const LEN = { trunk: 46, ua: 28, fa: 26, th: 40, sh: 38, ft: 11, head: 8,
 export const COLOR = {
   body: '#6B6B78',
   far: '#3F3F48',
-  hl: '#B9B4FF',
+  get hl() { return palette().primary },
   kit: '#8A8A8A',
   kitDark: '#4A4A4A',
   cable: '#C9C9C9',

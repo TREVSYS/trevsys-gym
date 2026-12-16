@@ -9,7 +9,7 @@ export function Card({ children, className, ...rest }: { children: ReactNode; cl
 type Variant = 'primary' | 'ghost' | 'outline' | 'danger' | 'success'
 export function Button({ variant = 'primary', className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   const v: Record<Variant, string> = {
-    primary: 'bg-primary text-black hover:bg-[#cbc7ff]',
+    primary: 'bg-primary text-black hover:brightness-110',
     ghost: 'bg-transparent text-ink hover:bg-white/5',
     outline: 'border border-line bg-card text-ink hover:border-primary/60',
     danger: 'bg-danger/15 text-danger hover:bg-danger/25',

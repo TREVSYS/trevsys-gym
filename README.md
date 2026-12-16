@@ -1,4 +1,6 @@
-# GymFlow · TREVSYS
+# Home Workout · TREVSYS
+
+_Antes chamado GymFlow._
 
 PWA mobile-first, dark mode, para acompanhamento de treinos de musculação na estação **MBX Press PRO 100 kg**. Funciona 100% offline (local-first em `localStorage`).
 

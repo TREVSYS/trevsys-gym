@@ -110,7 +110,7 @@ function WorkoutCarousel({ selected, onSelect, onNew }: { selected: WorkoutId; o
         const groups = [...new Set(w.exercises.map((p) => getExercise(p.exerciseId).group))]
         return (
           <button key={id} data-w={id} onClick={() => onSelect(id)} aria-pressed={selected === id}
-            className={cx('flex w-[78%] shrink-0 snap-center items-center gap-3 rounded-2xl border p-4 text-left transition sm:w-[46%] lg:w-auto', selected === id ? 'border-primary bg-gradient-to-br from-[#1d1b33] to-card' : 'border-line bg-card opacity-80')}>
+            className={cx('flex w-[78%] shrink-0 snap-center items-center gap-3 rounded-2xl border p-4 text-left transition sm:w-[46%] lg:w-auto', selected === id ? 'border-primary bg-gradient-to-br from-primary/10 to-card' : 'border-line bg-card opacity-80')}>
             <div className={cx('flex size-12 shrink-0 items-center justify-center rounded-xl text-2xl font-black', selected === id ? 'bg-primary text-black' : 'bg-card-2 text-primary')}>{id}</div>
             <div className="min-w-0 flex-1">
               <div className="font-semibold">{w.name}{s.active?.workoutId === id && <span className="ml-2 text-xs text-success">● ativo</span>}</div>

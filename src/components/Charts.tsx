@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { usePalette } from '@/lib/theme'
 
-// Single-series charts: marks in #8E84FF (validated ≥3:1 on the dark surface),
+// Single-series charts: marks in the theme's secondary colour (≥3:1 on the dark surface),
 // recessive grid, hover/tap tooltip, and a screen-reader table.
-const MARK = '#8E84FF'
 
 interface Pt { label: string; value: number; tip?: string }
 
 export function BarChart({ data, height = 160, format = (v: number) => String(v), title }: { data: Pt[]; height?: number; format?: (v: number) => string; title: string }) {
   const [hover, setHover] = useState<number | null>(null)
+  const MARK = usePalette().secondary
   const max = Math.max(1, ...data.map((d) => d.value))
   const W = 320, H = height, pad = { l: 4, r: 4, t: 18, b: 22 }
   const bw = (W - pad.l - pad.r) / data.length
@@ -47,6 +48,7 @@ export function BarChart({ data, height = 160, format = (v: number) => String(v)
 
 export function LineChart({ data, height = 160, format = (v: number) => String(v), title }: { data: Pt[]; height?: number; format?: (v: number) => string; title: string }) {
   const [hover, setHover] = useState<number | null>(null)
+  const MARK = usePalette().secondary
   if (data.length === 0) return <p className="py-8 text-center text-sm text-faint">Sem dados ainda.</p>
   const vals = data.map((d) => d.value)
   let lo = Math.min(...vals), hi = Math.max(...vals)
@@ -72,7 +74,7 @@ export function LineChart({ data, height = 160, format = (v: number) => String(v
         <path d={path} fill="none" stroke={MARK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         {data.map((d, i) => (i % step === 0 || i === last) && <text key={i} x={x(i)} y={H - 6} textAnchor={data.length > 1 && i === last ? 'end' : i === 0 && data.length > 1 ? 'start' : 'middle'} fontSize="10" fill="#737373">{d.label}</text>)}
         {hover != null && <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={H - pad.b} stroke="#525252" />}
-        {(hover != null ? [hover] : [last]).map((i) => <circle key={i} cx={x(i)} cy={y(data[i].value)} r="4.5" fill={MARK} stroke="#171717" strokeWidth="2" />)}
+        {(hover != null ? [hover] : [last]).map((i) => <circle key={i} cx={x(i)} cy={y(data[i].value)} r="4.5" fill={MARK} style={{ stroke: 'var(--color-card)' }} strokeWidth="2" />)}
         {hover == null && <text x={Math.min(x(last), W - 30)} y={y(data[last].value) - 9} textAnchor="middle" fontSize="10" fill="#F5F5F5">{format(data[last].value)}</text>}
       </svg>
       {hover != null && (

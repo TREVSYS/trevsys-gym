@@ -1,8 +1,10 @@
 import type { MuscleGroup } from '@/lib/types'
+import { usePalette } from '@/lib/theme'
 
 /** Simple front/back body diagram that highlights the trained muscle group. */
 export function MuscleFigure({ group, pattern, className }: { group: MuscleGroup; pattern?: string; className?: string }) {
-  const on = '#B9B4FF', off = '#2A2A2A', sec = '#8E84FF66'
+  const pal = usePalette()
+  const on = pal.primary, off = '#2A2A2A', sec = pal.secondary + '66'
   const back = group === 'costas' || pattern === 'flexao-joelho' || pattern === 'abducao-horizontal'
   const c = {
     chest: group === 'peito' ? on : group === 'ombros' && pattern?.startsWith('empurrar') ? sec : off,

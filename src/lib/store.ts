@@ -33,7 +33,7 @@ function initialState(): AppState {
     active: null,
     sessions: [],
     body: [],
-    settings: { autoTimer: true, sound: true, vibrate: true, syncEndpoint: '' },
+    settings: { autoTimer: true, sound: true, vibrate: true, syncEndpoint: '', theme: 'original' },
     timer: { endsAt: null, pausedRemaining: null, total: 0, label: '' },
     sync: { lastSyncedAt: null, dirtySince: null, status: 'off' },
     updatedAt: Date.now(),
@@ -68,6 +68,8 @@ export function setState(fn: (s: AppState) => AppState, opts: { dirty?: boolean 
 }
 
 export function getState() { return state }
+
+export function subscribe(l: () => void) { listeners.add(l); return () => { listeners.delete(l) } }
 
 export function useApp(): AppState {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state, () => state)
