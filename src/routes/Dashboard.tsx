@@ -1,17 +1,11 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useApp, startSession, loadDemoData } from '@/lib/store'
+import { useApp, startSession, loadDemoData, nextWorkoutId } from '@/lib/store'
 import { PHASES, SESSIONS_PER_PHASE } from '@/lib/phases'
 import { getExercise } from '@/lib/catalog'
 import { fmtKg, startOfWeek, streakWeeks, weeklyVolume } from '@/lib/stats'
 import { BarChart } from '@/components/Charts'
 import { TrevsysMark } from '@/components/Logo'
 import { Button, Card, Stat, cx } from '@/components/ui'
-import type { WorkoutId } from '@/lib/types'
-
-export function nextWorkoutId(sessions: { workoutId: WorkoutId }[]): WorkoutId {
-  const last = sessions[sessions.length - 1]?.workoutId
-  return last === 'A' ? 'B' : last === 'B' ? 'C' : 'A'
-}
 
 function greeting() {
   const h = new Date().getHours()
@@ -21,7 +15,7 @@ function greeting() {
 export function Dashboard() {
   const s = useApp()
   const nav = useNavigate()
-  const next = s.active?.workoutId ?? nextWorkoutId(s.sessions)
+  const next = s.active?.workoutId ?? nextWorkoutId(s)
   const w = s.workouts[next]
   const phase = PHASES[s.plan.phaseIndex]
   const wv = weeklyVolume(s.sessions, 8)

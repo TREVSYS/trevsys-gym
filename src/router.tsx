@@ -8,7 +8,7 @@ import { ProfilePage } from './routes/Profile'
 const root = createRootRoute({ component: Shell })
 const routes = [
   createRoute({ getParentRoute: () => root, path: '/', component: Dashboard }),
-  createRoute({ getParentRoute: () => root, path: '/treinos', component: Workouts, validateSearch: (s: Record<string, unknown>): { w?: 'A' | 'B' | 'C' } => (['A', 'B', 'C'].includes(s.w as string) ? { w: s.w as 'A' | 'B' | 'C' } : {}) }),
+  createRoute({ getParentRoute: () => root, path: '/treinos', component: Workouts, validateSearch: (s: Record<string, unknown>): { w?: string } => (typeof s.w === 'string' && /^[A-Z]$/.test(s.w) ? { w: s.w } : {}) }),
   createRoute({ getParentRoute: () => root, path: '/historico', component: History }),
   createRoute({ getParentRoute: () => root, path: '/perfil', component: ProfilePage }),
 ]
