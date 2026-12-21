@@ -119,6 +119,8 @@ export interface Settings {
   syncEndpoint: string
   /** Colour theme: "original" (lilac) or "lima" (from the Home Workout logo). */
   theme?: string
+  /** Weight of one block in the MBX stack, in kg (default 4). */
+  mbxBlockKg?: number
 }
 
 export interface SyncState {
