@@ -6,6 +6,7 @@ import { beepNow, unlockAudio } from '@/lib/audio'
 import { BrandMark } from '@/components/Logo'
 import { THEMES, themeId, type ThemeId } from '@/lib/theme'
 import { authNotice, signUp, supabase } from '@/lib/supabase'
+import { blockKg } from '@/lib/phases'
 import { Badge, Button, Card, Field, Segmented, Sheet, Stepper, Toggle, inputCls } from '@/components/ui'
 
 function bmiLabel(b: number) {
@@ -106,6 +107,13 @@ export function ProfilePage() {
           <Toggle label="Alerta sonoro (Web Audio)" checked={s.settings.sound} onChange={(v) => updateSettings({ sound: v })} />
           <Toggle label="Vibrar" checked={s.settings.vibrate} onChange={(v) => updateSettings({ vibrate: v })} />
           <Button variant="outline" className="mt-2" onClick={() => { unlockAudio(); beepNow() }}>🔔 Testar beep</Button>
+          <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
+            <div className="min-w-0">
+              <div className="text-sm font-medium">Peso de cada bloco da estação MBX</div>
+              <div className="text-xs text-muted">Você digita o peso exato e o app mostra quantos blocos colocar.</div>
+            </div>
+            <Stepper label="peso do bloco" value={blockKg(s.settings.mbxBlockKg)} step={0.5} min={1} max={20} onChange={(v) => updateSettings({ mbxBlockKg: v })} format={(v) => `${v} kg`} />
+          </div>
         </Card>
 
         <CloudCard />

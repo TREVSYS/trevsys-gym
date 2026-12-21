@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { EQUIPMENT_LABEL, GROUP_LABEL, getExercise } from '@/lib/catalog'
-import { PHASES } from '@/lib/phases'
+import { PHASES, blockKg, blocksLabel, blocksShort } from '@/lib/phases'
 import { addSet, deleteWorkout, discardSession, nextWorkoutId, restoreDefaultWorkout, workoutIds, finishSession, removeSet, replaceExercise, resetExercise, setNote, startSession, startTimer, toggleSet, updateSet, useApp, type FinishSummary } from '@/lib/store'
 import { e1rm, fmtDuration, fmtKg, lastEntryFor } from '@/lib/stats'
 import type { PlanExercise, SessionEntry, WorkoutId } from '@/lib/types'
@@ -146,6 +146,8 @@ function ExerciseCard({ w, plan, entry }: { w: WorkoutId; plan: PlanExercise; en
   const last = lastEntryFor(s.sessions, ex.id)
   const swapped = plan.exerciseId !== plan.defaultExerciseId
   const allDone = entry && entry.sets.every((x) => x.done)
+  const mbx = ex.equipment === 'mbx'
+  const block = blockKg(s.settings.mbxBlockKg)
 
   return (
     <Card className={cx('p-0', allDone && 'border-success/40')}>
@@ -162,7 +164,7 @@ function ExerciseCard({ w, plan, entry }: { w: WorkoutId; plan: PlanExercise; en
             {allDone && <Badge tone="success">✓ concluído</Badge>}
           </div>
           <div className="mt-1.5 text-xs text-muted">
-            {plan.sets} × {plan.reps} · {plan.weightKg} kg · {plan.restSeconds}s
+            {plan.sets} × {plan.reps} · {plan.weightKg} kg{mbx && <span className="text-primary"> ({blocksLabel(plan.weightKg, block)})</span>} · {plan.restSeconds}s
             {last && <span className="text-faint"> · Última: {last.sets.map((x) => `${x.weightKg}×${x.reps}`).join(', ')}</span>}
           </div>
         </div>
@@ -186,7 +188,8 @@ function ExerciseCard({ w, plan, entry }: { w: WorkoutId; plan: PlanExercise; en
             return (
               <div key={i} className={cx('grid grid-cols-[28px_1fr_1fr_64px_48px] items-center gap-1.5 rounded-xl px-1 py-1', set.done && 'bg-success/10')}>
                 <span className="text-center text-sm font-semibold text-muted" aria-label={`Série ${i + 1}`}>{set.pr ? '🏆' : i + 1}</span>
-                <NumIn value={set.weightKg} step={ex.equipment === 'mbx' ? 5 : 0.5} max={100} onChange={(v) => updateSet(plan.slotId, i, { weightKg: v })} label={`Carga série ${i + 1}`} hint={prev ? `${prev.weightKg}` : undefined} />
+                <NumIn value={set.weightKg} step={0.5} max={100} onChange={(v) => updateSet(plan.slotId, i, { weightKg: v })} label={`Carga série ${i + 1}`} hint={prev ? `${prev.weightKg}` : undefined}
+                  sub={mbx ? blocksShort(set.weightKg, block) : undefined} subLabel={mbx ? blocksLabel(set.weightKg, block) : undefined} />
                 <NumIn value={set.reps} step={1} max={50} onChange={(v) => updateSet(plan.slotId, i, { reps: v })} label={`Repetições série ${i + 1}`} hint={prev ? `${prev.reps}` : undefined} />
                 <select value={set.rpe ?? ''} onChange={(e) => updateSet(plan.slotId, i, { rpe: e.target.value ? Number(e.target.value) : undefined })}
                   className={cx('min-h-11 w-full rounded-lg border border-line bg-card-2 px-1 text-center text-sm', set.rpe && set.rpe >= 9 ? 'text-danger' : set.rpe ? 'text-primary' : 'text-faint')} aria-label={`RPE série ${i + 1}`}>
@@ -215,16 +218,17 @@ function ExerciseCard({ w, plan, entry }: { w: WorkoutId; plan: PlanExercise; en
   )
 }
 
-function NumIn({ value, onChange, step, max, label, hint }: { value: number; onChange: (v: number) => void; step: number; max: number; label: string; hint?: string }) {
+function NumIn({ value, onChange, step, max, label, hint, sub, subLabel }: { value: number; onChange: (v: number) => void; step: number; max: number; label: string; hint?: string; sub?: string; subLabel?: string }) {
   const [txt, setTxt] = useState(String(value))
   useEffect(() => setTxt(String(value)), [value])
   return (
     <div className="relative">
-      <input inputMode="decimal" aria-label={label} value={txt} onFocus={(e) => e.target.select()}
+      <input inputMode="decimal" aria-label={subLabel ? `${label}, ${subLabel}` : label} value={txt} onFocus={(e) => e.target.select()}
         onChange={(e) => setTxt(e.target.value.replace(',', '.'))}
-        onBlur={() => { const n = Math.min(max, Math.max(0, Number(txt) || 0)); const snapped = step >= 5 ? Math.round(n / step) * step : n; setTxt(String(snapped)); onChange(snapped) }}
-        className="min-h-11 w-full rounded-lg border border-line bg-card-2 text-center text-base font-semibold tabular-nums outline-none focus:border-primary" />
+        onBlur={() => { const n = Math.min(max, Math.max(0, Number(txt) || 0)); const snapped = Math.round(n / step) * step; setTxt(String(snapped)); onChange(snapped) }}
+        className={cx('min-h-11 w-full rounded-lg border border-line bg-card-2 text-center text-base font-semibold tabular-nums outline-none focus:border-primary', sub && 'pb-3')} />
       {hint && <span className="pointer-events-none absolute right-1.5 top-0.5 text-[9px] text-faint">{hint}</span>}
+      {sub && <span className="pointer-events-none absolute inset-x-0 bottom-0.5 text-center text-[9px] font-medium text-primary" aria-hidden="true">{sub}</span>}
     </div>
   )
 }

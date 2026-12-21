@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { DEFAULT_WORKOUTS, getExercise } from './catalog'
-import { PHASES, SESSIONS_PER_PHASE, clampKg, repRange } from './phases'
+import { DEFAULT_BLOCK_KG, PHASES, SESSIONS_PER_PHASE, blockKg, clampKg, repRange, toBlocks } from './phases'
 import { bestE1rm, e1rm, entriesVolume, uid } from './stats'
 import { cancelAlarm, celebrate, scheduleAlarm } from './audio'
 import { mergeStates, restSync, type SyncAdapter } from './sync'
@@ -33,7 +33,7 @@ function initialState(): AppState {
     active: null,
     sessions: [],
     body: [],
-    settings: { autoTimer: true, sound: true, vibrate: true, syncEndpoint: '', theme: 'original' },
+    settings: { autoTimer: true, sound: true, vibrate: true, syncEndpoint: '', theme: 'original', mbxBlockKg: DEFAULT_BLOCK_KG },
     timer: { endsAt: null, pausedRemaining: null, total: 0, label: '' },
     sync: { lastSyncedAt: null, dirtySince: null, status: 'off' },
     updatedAt: Date.now(),
@@ -176,22 +176,25 @@ export function finishSession(): FinishSummary | null {
       phaseIndex = deload ? 0 : phaseIndex + 1
       if (deload) cycle++
       const change = deload ? -0.1 : PHASES[phaseIndex].loadChange
-      workouts = advanceWorkouts(s.workouts, phaseIndex, change)
+      workouts = advanceWorkouts(s.workouts, phaseIndex, change, blockKg(s.settings.mbxBlockKg))
     }
   }
   setState((st) => ({ ...st, active: null, sessions: record.setsDone > 0 ? [...st.sessions, record] : st.sessions, plan: { phaseIndex, sessionsInPhase, cycle }, workouts }))
   return { record, phaseAdvanced, newPhaseIndex: phaseIndex, cycle }
 }
 
-function advanceWorkouts(ws: AppState['workouts'], phaseIndex: number, change: number): AppState['workouts'] {
+function advanceWorkouts(ws: AppState['workouts'], phaseIndex: number, change: number, block: number): AppState['workouts'] {
   const out = { ...ws }
   for (const id of Object.keys(ws)) {
     out[id] = { ...ws[id], exercises: ws[id].exercises.map((p) => {
       const ex = getExercise(p.exerciseId)
       const next = phaseExercise(p, phaseIndex)
-      const bumped = clampKg(p.weightKg * (1 + change), ex.equipment)
-      // Guarantee at least one 5 kg step of progression when going up a phase.
-      const weightKg = change > 0 && bumped === p.weightKg ? clampKg(p.weightKg + 5, ex.equipment) : bumped
+      const mbx = ex.equipment === 'mbx'
+      // On the MBX the new target lands on a whole number of stack blocks, so it can actually be pinned.
+      const target = p.weightKg * (1 + change)
+      const bumped = clampKg(mbx ? toBlocks(target, block).kg : target, ex.equipment)
+      // Guarantee at least one step of progression when going up a phase: one stack block on the MBX, 5 kg elsewhere.
+      const weightKg = change > 0 && bumped <= p.weightKg ? clampKg(mbx ? toBlocks(p.weightKg, block).kg + block : p.weightKg + 5, ex.equipment) : bumped
       return { ...next, weightKg }
     }) }
   }

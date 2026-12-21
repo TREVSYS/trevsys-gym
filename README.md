@@ -18,7 +18,7 @@ npm run build:single   # um único index.html em dist-single/ (prévia)
 | Pasta | Conteúdo |
 |---|---|
 | `src/lib/catalog.ts` | Catálogo: Treinos A/B/C na estação MBX, aparelhos de academia e peso livre, padrões de movimento para sugestão de troca, busca sem acentos |
-| `src/lib/phases.ts` | 4 fases de 12 sessões, incrementos de 5 kg, teto de 100 kg |
+| `src/lib/phases.ts` | 4 fases de 12 sessões, conversão kg → blocos da estação MBX, teto de 100 kg |
 | `src/lib/store.ts` | Estado local-first, execução do treino, PRs, transição de fase, cronômetro, ajustes, backup |
 | `src/lib/sync.ts` | Interface `SyncAdapter` + adaptador REST genérico e merge (pull → merge → push) |
 | `src/lib/audio.ts` | Beep sintetizado via Web Audio, agendado no relógio de áudio |
@@ -30,7 +30,7 @@ npm run build:single   # um único index.html em dist-single/ (prévia)
 - Adaptação (3×12-15, 60s) → Hipertrofia 1 (3-4×10-12, 75s, +10%) → Hipertrofia 2 (4×8-10, 90s, +10%) → Força (4-5×5-6, 120s, +15%).
 - Multiarticulares recebem o número maior de séries da faixa.
 - A cada 12 sessões a fase avança; após Força começa um novo ciclo com deload de 10%.
-- Cargas na estação MBX sempre múltiplas de 5 kg, máximo 100 kg.
+- Cargas da estação MBX em kg exato (máximo 100 kg); o app mostra quantos blocos colocar (bloco de 4 kg por padrão, ajustável no Perfil).
 
 ## Nuvem (Supabase)
 
